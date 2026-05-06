@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PPVUL Illustrations Calculator</title>
+<style>
+  :root {
+    --navy: #1f3864;
+    --navy-light: #2e4d8c;
+    --row-alt: #f3f4f7;
+    --row-hover: #e8edf5;
+    --border: #d8dde6;
+    --text: #1a1a1a;
+    --muted: #5a6377;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    color: var(--text);
+    background: #fff;
+    font-size: 13px;
+  }
+  .page {
+    padding: 24px 32px 48px;
+    max-width: 1800px;
+    margin: 0 auto;
+  }
+  header.title {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    color: var(--navy);
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 8px;
+    margin-bottom: 24px;
+  }
+  header.title h1 {
+    font-size: 28px;
+    font-weight: 600;
+    margin: 0;
+  }
+  header.title .date {
+    font-size: 18px;
+    font-weight: 400;
+  }
+  .layout {
+    display: grid;
+    grid-template-columns: 360px 1fr;
+    gap: 24px;
+    align-items: start;
+  }
+  .info-card {
+    border: 1px solid var(--border);
+    background: #fafbfc;
+    padding: 14px 18px;
+    border-radius: 2px;
+  }
+  .info-card .row {
+    display: grid;
+    grid-template-columns: 130px 1fr;
+    margin-bottom: 4px;
+    font-size: 12px;
+  }
+  .info-card .row label {
+    font-weight: 600;
+    color: var(--text);
+  }
+  .info-card .row span {
+    color: var(--text);
+  }
+  .inputs {
+    margin-top: 18px;
+    border: 1px solid var(--border);
+    background: #fafbfc;
+    padding: 16px 18px;
+    border-radius: 2px;
+  }
+  .inputs h2 {
+    font-size: 14px;
+    margin: 0 0 12px;
+    color: var(--navy);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .inputs label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .inputs .field { margin-bottom: 14px; }
+  .inputs input[type="number"],
+  .inputs select {
+    width: 100%;
+    padding: 7px 9px;
+    font-size: 13px;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    background: #fff;
+  }
+  .inputs .help {
+    color: var(--muted);
+    font-size: 11px;
+    margin-top: 3px;
+  }
+  .inputs .total {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px dashed var(--border);
+  }
+  .inputs .total strong { color: var(--text); }
+
+  .tables-wrap { overflow-x: auto; }
+  table.illustration {
+    border-collapse: collapse;
+    width: 100%;
+    font-size: 11.5px;
+  }
+  table.illustration thead .group {
+    background: var(--navy);
+    color: #fff;
+    text-align: center;
+    font-weight: 600;
+    padding: 8px 6px;
+    font-size: 13px;
+  }
+  table.illustration thead .subgroup {
+    background: var(--navy);
+    color: #fff;
+    text-align: center;
+    font-weight: 400;
+    padding: 4px 6px;
+    font-size: 11px;
+    border-top: 1px solid var(--navy-light);
+  }
+  table.illustration thead .col {
+    background: #fff;
+    color: var(--text);
+    font-weight: 600;
+    padding: 6px 6px;
+    border-bottom: 2px solid var(--navy);
+    text-align: center;
+    vertical-align: bottom;
+    font-size: 11px;
+    line-height: 1.25;
+  }
+  table.illustration tbody td {
+    padding: 4px 6px;
+    text-align: right;
+    border-bottom: 1px solid #eee;
+    white-space: nowrap;
+  }
+  table.illustration tbody td.center { text-align: center; }
+  table.illustration tbody tr:nth-child(even) td { background: var(--row-alt); }
+  table.illustration tbody tr.gap td {
+    background: #fff;
+    border-bottom: none;
+    height: 6px;
+    padding: 0;
+  }
+  table.illustration tbody tr.totals td {
+    border-top: 2px solid var(--navy);
+    border-bottom: none;
+    font-weight: 700;
+    padding-top: 8px;
+    background: #fff;
+  }
+  table.illustration .group-divider {
+    border-left: 2px solid #fff;
+  }
+  .scenario-block {
+    border-left: 1px solid var(--border);
+  }
+  .col-policy {
+    background: #fff !important;
+  }
+
+  .footer-note {
+    margin-top: 18px;
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.5;
+    max-width: 900px;
+  }
+</style>
+</head>
+<body>
+  <div class="page">
+    <header class="title">
+      <h1>PPVUL Illustrations</h1>
+      <span class="date" id="cal-month">April 2026</span>
+    </header>
+
+    <div class="layout">
+      <div>
+        <div class="info-card">
+          <div class="row"><label>Insured:</label><span>Kellen &amp; Laura O'Connor</span></div>
+          <div class="row"><label>Issue Age (Kellen):</label><span>46</span></div>
+          <div class="row"><label>Issue Age (Laura):</label><span>41</span></div>
+          <div class="row"><label>Rating (Kellen):</label><span>Standard Nontobacco</span></div>
+          <div class="row"><label>Rating (Laura):</label><span>Preferred Nontobacco</span></div>
+          <div class="row"><label>Carrier:</label><span>Prudential</span></div>
+          <div class="row"><label>Product:</label><span>Magnastar Private Placement</span></div>
+        </div>
+
+        <div class="inputs">
+          <h2>Inputs</h2>
+          <div class="field">
+            <label for="premium">Premium Amount ($)</label>
+            <input id="premium" type="number" min="0" step="100000" value="10000000" />
+            <div class="help">Total premium across all funding years.</div>
+          </div>
+          <div class="field">
+            <label for="years">Premium Distribution (years)</label>
+            <select id="years">
+              <option value="1">1 year</option>
+              <option value="2">2 years</option>
+              <option value="3" selected>3 years</option>
+              <option value="4">4 years</option>
+              <option value="5">5 years</option>
+            </select>
+            <div class="help">Premium is paid in equal installments over this many years.</div>
+          </div>
+          <div class="total">
+            Annual premium: <strong id="annual-premium">$3,333,333</strong><br />
+            Total premium: <strong id="total-premium">$10,000,000</strong>
+          </div>
+        </div>
+
+        <p class="footer-note">
+          Calculator approximates outputs by scaling the April 2026
+          Prudential Magnastar PPLI illustration ($10M / 3-year / 7.00% NRR) for
+          different premium amounts and funding schedules. IRRs are recomputed
+          from the resulting premium &amp; benefit cash flows. Not an actuarial
+          illustration; for comparison purposes only.
+        </p>
+      </div>
+
+      <div class="tables-wrap">
+        <table class="illustration" id="illustration-table">
+          <thead>
+            <tr>
+              <th class="group" colspan="4" style="background:#fff;border-bottom:2px solid var(--navy)"></th>
+              <th class="group" colspan="5">Single Life - Kellen</th>
+              <th class="group" colspan="5">Single Life - Laura</th>
+              <th class="group" colspan="5">Joint Survivorship</th>
+            </tr>
+            <tr>
+              <th class="subgroup" colspan="4" style="background:#fff;border-bottom:2px solid var(--navy)"></th>
+              <th class="subgroup" colspan="5">7.00% Net Rate of Return</th>
+              <th class="subgroup" colspan="5">7.00% Net Rate of Return</th>
+              <th class="subgroup" colspan="5">7.00% Net Rate of Return</th>
+            </tr>
+            <tr>
+              <th class="col">Policy<br />Year</th>
+              <th class="col">Calendar<br />Year</th>
+              <th class="col">Kellen<br />EOY Age</th>
+              <th class="col">Laura<br />EOY Age</th>
+
+              <th class="col">Annual<br />Premium</th>
+              <th class="col">Surrender<br />Value</th>
+              <th class="col">Surrender<br />Value IRR</th>
+              <th class="col">Death<br />Benefit</th>
+              <th class="col">Death<br />Benefit IRR</th>
+
+              <th class="col">Annual<br />Premium</th>
+              <th class="col">Surrender<br />Value</th>
+              <th class="col">Surrender<br />Value IRR</th>
+              <th class="col">Death<br />Benefit</th>
+              <th class="col">Death<br />Benefit IRR</th>
+
+              <th class="col">Annual<br />Premium</th>
+              <th class="col">Surrender<br />Value</th>
+              <th class="col">Surrender<br />Value IRR</th>
+              <th class="col">Death<br />Benefit</th>
+              <th class="col">Death<br />Benefit IRR</th>
+            </tr>
+          </thead>
+          <tbody id="illustration-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+<script>
+// =============================================================================
+// Baseline illustration data: Prudential Magnastar PPLI
+// $10,000,000 total premium, 3-year funding, 7.00% Net Rate of Return
+// Insured: Kellen (issue age 46) & Laura (issue age 41)
+// =============================================================================
+
+const BASELINE_TOTAL_PREMIUM = 10_000_000;
+const BASELINE_FUNDING_YEARS = 3;
+const ISSUE_AGE_KELLEN = 46;
+const ISSUE_AGE_LAURA = 41;
+const ISSUE_CALENDAR_YEAR = 2026;
+
+// Year-by-year baseline data sourced from the April 2026 illustration.
+// Years 21-23, 25-28, 30-33, 35-38, 40-43, 45-48, 50-53, 55-58 are
+// interpolated geometrically between the explicit data points shown in
+// the source document.
+const BASELINE_YEARS_EXPLICIT = {
+  kellen: {
+    1:  { sv: 3485164,  db: 46741510 },
+    2:  { sv: 7167558,  db: 50423904 },
+    3:  { sv: 11076281, db: 54332627 },
+    4:  { sv: 11713653, db: 32850483 },
+    5:  { sv: 12389777, db: 32850483 },
+    6:  { sv: 13106564, db: 32850483 },
+    7:  { sv: 13885547, db: 23744285 },
+    8:  { sv: 14716312, db: 24134752 },
+    9:  { sv: 15600763, db: 24493198 },
+    10: { sv: 16542452, db: 24813678 },
+    11: { sv: 17614109, db: 25716599 },
+    12: { sv: 18756172, db: 26633765 },
+    13: { sv: 19972527, db: 27562087 },
+    14: { sv: 21268301, db: 28499523 },
+    15: { sv: 22648886, db: 29443552 },
+    16: { sv: 24118030, db: 30871078 },
+    17: { sv: 25681511, db: 32358704 },
+    18: { sv: 27346100, db: 33909164 },
+    19: { sv: 29118749, db: 35524873 },
+    20: { sv: 31006645, db: 37207974 },
+    24: { sv: 40151633, db: 46575894 },
+    29: { sv: 55449728, db: 59331209 },
+    34: { sv: 76635503, db: 80467278 },
+    39: { sv: 105555128, db: 110832884 },
+    44: { sv: 144447241, db: 151669603 },
+    49: { sv: 197561914, db: 199537533 },
+    54: { sv: 274336064, db: 274336064 },
+    59: { sv: 380945266, db: 380945266 },
+  },
+  laura: {
+    1:  { sv: 3497555,  db: 53226543 },
+    2:  { sv: 7197100,  db: 56926088 },
+    3:  { sv: 11129282, db: 60858270 },
+    4:  { sv: 11780693, db: 41678909 },
+    5:  { sv: 12471735, db: 41678909 },
+    6:  { sv: 13205890, db: 41678909 },
+    7:  { sv: 13985506, db: 41678909 },
+    8:  { sv: 14818506, db: 41678909 },
+    9:  { sv: 15716639, db: 30018780 },
+    10: { sv: 16671973, db: 30843150 },
+    11: { sv: 17755354, db: 31604530 },
+    12: { sv: 18909879, db: 32335894 },
+    13: { sv: 20139716, db: 33029135 },
+    14: { sv: 21450038, db: 33676559 },
+    15: { sv: 22846352, db: 34269528 },
+    16: { sv: 24333614, db: 35527076 },
+    17: { sv: 25917752, db: 36803208 },
+    18: { sv: 27605118, db: 38095062 },
+    19: { sv: 29402608, db: 39399494 },
+    20: { sv: 31317542, db: 40712804 },
+    24: { sv: 40612502, db: 49547253 },
+    29: { sv: 56167662, db: 65154488 },
+    34: { sv: 77667710, db: 83104449 },
+    39: { sv: 107475583, db: 112849362 },
+    44: { sv: 148302372, db: 155717490 },
+    49: { sv: 203508760, db: 213684198 },
+    54: { sv: 279154210, db: 281945752 },
+    59: { sv: 387635782, db: 387635782 },
+  },
+  joint: {
+    1:  { sv: 3504808,  db: 54121351 },
+    2:  { sv: 7206721,  db: 54121351 },
+    3:  { sv: 11148040, db: 54121351 },
+    4:  { sv: 11800479, db: 54121351 },
+    5:  { sv: 12494799, db: 54121351 },
+    6:  { sv: 13233632, db: 54121351 },
+    7:  { sv: 14019800, db: 54121351 },
+    8:  { sv: 14856282, db: 54121351 },
+    9:  { sv: 15746246, db: 54121351 },
+    10: { sv: 16693048, db: 54121351 },
+    11: { sv: 17790079, db: 54121351 },
+    12: { sv: 18958512, db: 54121351 },
+    13: { sv: 20202912, db: 54121351 },
+    14: { sv: 21528113, db: 54121351 },
+    15: { sv: 22939250, db: 54121351 },
+    16: { sv: 24441770, db: 54121351 },
+    17: { sv: 26041504, db: 54121351 },
+    18: { sv: 27744654, db: 54121351 },
+    19: { sv: 29557869, db: 54121351 },
+    20: { sv: 31488319, db: 54121351 },
+    24: { sv: 40823710, db: 54121351 },
+    29: { sv: 56494939, db: 65534130 },
+    34: { sv: 78156998, db: 83627987 },
+    39: { sv: 108087984, db: 113492383 },
+    44: { sv: 149089664, db: 156544147 },
+    49: { sv: 204266965, db: 214480313 },
+    54: { sv: 279171175, db: 281962887 },
+    59: { sv: 386693211, db: 386693211 },
+  },
+};
+
+// Years displayed in the table (matches the original illustration layout)
+const DISPLAY_YEARS = [
+  1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,
+  24, 29, 34, 39, 44, 49, 54, 59,
+];
+const GAP_BEFORE = new Set([24, 29, 34, 39, 44, 49, 54, 59]);
+
+// =============================================================================
+// Build per-year baseline (years 1..59) by geometric interpolation between
+// explicit data points.
+// =============================================================================
+function buildFullBaseline(scenario) {
+  const explicit = BASELINE_YEARS_EXPLICIT[scenario];
+  const knownYears = Object.keys(explicit).map(Number).sort((a, b) => a - b);
+  const full = {};
+
+  for (let i = 0; i < knownYears.length - 1; i++) {
+    const y0 = knownYears[i];
+    const y1 = knownYears[i + 1];
+    const v0 = explicit[y0];
+    const v1 = explicit[y1];
+    full[y0] = { sv: v0.sv, db: v0.db };
+    if (y1 - y0 > 1) {
+      const span = y1 - y0;
+      const svRate = Math.pow(v1.sv / v0.sv, 1 / span);
+      const dbRate = Math.pow(v1.db / v0.db, 1 / span);
+      for (let k = 1; k < span; k++) {
+        full[y0 + k] = {
+          sv: v0.sv * Math.pow(svRate, k),
+          db: v0.db * Math.pow(dbRate, k),
+        };
+      }
+    }
+  }
+  const last = knownYears[knownYears.length - 1];
+  full[last] = { sv: explicit[last].sv, db: explicit[last].db };
+  return full;
+}
+
+const BASELINE = {
+  kellen: buildFullBaseline("kellen"),
+  laura: buildFullBaseline("laura"),
+  joint: buildFullBaseline("joint"),
+};
+const MAX_YEAR = 59;
+
+// =============================================================================
+// Scenario projection
+//
+// Premium scaling: linear in total premium relative to baseline ($10M).
+//
+// Funding-year scaling: shift the baseline curve so that the user's last
+// funding year (year N) corresponds to baseline year 3 (the baseline last
+// funding year). For years 1..N we ramp using a proportional mapping into
+// baseline years 1..3. For years > N we follow the baseline post-funding
+// growth curve from baseline year 3 onward.
+// =============================================================================
+function mapBaselineYear(t, fundingYears) {
+  if (t <= fundingYears) {
+    // Ramp years: map t in [1..N] into baseline [1..3]
+    return Math.max(1, Math.min(3, (t / fundingYears) * BASELINE_FUNDING_YEARS));
+  }
+  // Post-funding: continue baseline curve from year 3 onward
+  return BASELINE_FUNDING_YEARS + (t - fundingYears);
+}
+
+function lookupBaseline(scenario, fractionalYear) {
+  const data = BASELINE[scenario];
+  if (fractionalYear >= MAX_YEAR) return data[MAX_YEAR];
+  if (fractionalYear <= 1) return data[1];
+  const lo = Math.floor(fractionalYear);
+  const hi = lo + 1;
+  const frac = fractionalYear - lo;
+  const a = data[lo];
+  const b = data[hi] || a;
+  return {
+    sv: a.sv * Math.pow(b.sv / a.sv, frac),
+    db: a.db * Math.pow(b.db / a.db, frac),
+  };
+}
+
+function projectScenario(scenario, totalPremium, fundingYears) {
+  const premiumScale = totalPremium / BASELINE_TOTAL_PREMIUM;
+  const annualPremium = totalPremium / fundingYears;
+  const rows = [];
+  for (let t = 1; t <= MAX_YEAR; t++) {
+    const baselineT = mapBaselineYear(t, fundingYears);
+    const base = lookupBaseline(scenario, baselineT);
+    rows.push({
+      year: t,
+      annualPremium: t <= fundingYears ? annualPremium : 0,
+      sv: base.sv * premiumScale,
+      db: base.db * premiumScale,
+    });
+  }
+  return rows;
+}
+
+// =============================================================================
+// IRR: premiums are paid beginning-of-year (premium for policy year k at
+// time k-1); value is observed end-of-year T. IRR is the rate r solving
+//     sum_{k=1..T} P_k * (1+r)^(T - (k-1)) = V_T
+// Solved by bisection.
+// =============================================================================
+function computeIRR(premiums, valueAtT, t) {
+  if (valueAtT <= 0) return null;
+  const totalPremium = premiums.slice(0, t).reduce((a, b) => a + b, 0);
+  if (totalPremium <= 0) return null;
+
+  const f = (r) => {
+    let fv = 0;
+    for (let i = 0; i < t; i++) {
+      fv += premiums[i] * Math.pow(1 + r, t - i);
+    }
+    return fv - valueAtT;
+  };
+
+  let lo = -0.99, hi = 10.0;
+  let fLo = f(lo), fHi = f(hi);
+  if (fLo * fHi > 0) {
+    hi = 100.0;
+    fHi = f(hi);
+    if (fLo * fHi > 0) return null;
+  }
+  for (let iter = 0; iter < 200; iter++) {
+    const mid = (lo + hi) / 2;
+    const fMid = f(mid);
+    if (Math.abs(fMid) < 1e-3 || (hi - lo) < 1e-10) return mid;
+    if (fLo * fMid < 0) {
+      hi = mid; fHi = fMid;
+    } else {
+      lo = mid; fLo = fMid;
+    }
+  }
+  return (lo + hi) / 2;
+}
+
+function attachIRRs(rows) {
+  const premiums = rows.map(r => r.annualPremium);
+  for (let i = 0; i < rows.length; i++) {
+    const t = i + 1;
+    rows[i].svIRR = computeIRR(premiums, rows[i].sv, t);
+    rows[i].dbIRR = computeIRR(premiums, rows[i].db, t);
+  }
+}
+
+// =============================================================================
+// Rendering
+// =============================================================================
+const fmtMoney = (n) =>
+  n == null ? "" : Math.round(n).toLocaleString("en-US");
+const fmtPct = (r) =>
+  r == null || !isFinite(r) ? "" : (r * 100).toFixed(2) + "%";
+
+function renderTable(kellenRows, lauraRows, jointRows) {
+  const tbody = document.getElementById("illustration-body");
+  tbody.innerHTML = "";
+  for (const y of DISPLAY_YEARS) {
+    if (GAP_BEFORE.has(y)) {
+      const gap = document.createElement("tr");
+      gap.className = "gap";
+      gap.innerHTML = `<td colspan="19"></td>`;
+      tbody.appendChild(gap);
+    }
+    const idx = y - 1;
+    const k = kellenRows[idx];
+    const l = lauraRows[idx];
+    const j = jointRows[idx];
+    const calStart = ISSUE_CALENDAR_YEAR + (y - 1);
+    const calEnd = calStart + 1;
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td class="center col-policy">${y}</td>
+      <td class="center col-policy">${calStart}-${calEnd}</td>
+      <td class="center col-policy">${ISSUE_AGE_KELLEN + y}</td>
+      <td class="center col-policy">${ISSUE_AGE_LAURA + y}</td>
+
+      <td>${k.annualPremium > 0 ? fmtMoney(k.annualPremium) : ""}</td>
+      <td>${fmtMoney(k.sv)}</td>
+      <td>${fmtPct(k.svIRR)}</td>
+      <td>${fmtMoney(k.db)}</td>
+      <td>${fmtPct(k.dbIRR)}</td>
+
+      <td>${l.annualPremium > 0 ? fmtMoney(l.annualPremium) : ""}</td>
+      <td>${fmtMoney(l.sv)}</td>
+      <td>${fmtPct(l.svIRR)}</td>
+      <td>${fmtMoney(l.db)}</td>
+      <td>${fmtPct(l.dbIRR)}</td>
+
+      <td>${j.annualPremium > 0 ? fmtMoney(j.annualPremium) : ""}</td>
+      <td>${fmtMoney(j.sv)}</td>
+      <td>${fmtPct(j.svIRR)}</td>
+      <td>${fmtMoney(j.db)}</td>
+      <td>${fmtPct(j.dbIRR)}</td>
+    `;
+    tbody.appendChild(tr);
+  }
+  const totalPremium = kellenRows.reduce((a, r) => a + r.annualPremium, 0);
+  const totals = document.createElement("tr");
+  totals.className = "totals";
+  totals.innerHTML = `
+    <td class="center col-policy" colspan="4">TOTALS</td>
+    <td>${fmtMoney(totalPremium)}</td><td colspan="4"></td>
+    <td>${fmtMoney(totalPremium)}</td><td colspan="4"></td>
+    <td>${fmtMoney(totalPremium)}</td><td colspan="4"></td>
+  `;
+  tbody.appendChild(totals);
+}
+
+function recompute() {
+  const totalPremium = Number(document.getElementById("premium").value) || 0;
+  const fundingYears = Number(document.getElementById("years").value) || 3;
+  const annualPremium = fundingYears > 0 ? totalPremium / fundingYears : 0;
+
+  document.getElementById("annual-premium").textContent =
+    "$" + fmtMoney(annualPremium);
+  document.getElementById("total-premium").textContent =
+    "$" + fmtMoney(totalPremium);
+
+  const kellen = projectScenario("kellen", totalPremium, fundingYears);
+  const laura = projectScenario("laura", totalPremium, fundingYears);
+  const joint = projectScenario("joint", totalPremium, fundingYears);
+  attachIRRs(kellen);
+  attachIRRs(laura);
+  attachIRRs(joint);
+
+  renderTable(kellen, laura, joint);
+}
+
+document.getElementById("premium").addEventListener("input", recompute);
+document.getElementById("years").addEventListener("change", recompute);
+recompute();
+</script>
+</body>
+</html>
